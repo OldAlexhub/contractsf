@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import TermsForm, { openTerms } from '../components/TermsForm';
 import { Bullet, Dialog, Loading, Notice, RouteLine, StatusTag, copyText, stopsFor, useTitle, useToast } from '../components/ui';
-import { api, dateTime, docTitle, isEmpty, isMark, isService, longDate, money, printValue, serverUrl, stillWrong, useLive, useResource } from '../lib/api';
+import { api, dateTime, docTitle, isEmpty, isMark, isService, linksAreLocal, longDate, money, printValue, serverUrl, signingLink, stillWrong, useLive, useResource } from '../lib/api';
 
 const DOC_STATUS = { awaiting_contractor: ['With contractor', 'tag-wait'], awaiting_countersign: ['Needs countersigning', 'tag-you'], completed: ['Complete', 'tag-done'] };
 
@@ -16,7 +16,7 @@ export default function ContractDetail() {
   const [voiding, setVoiding] = useState(false);
 
   if (!c) return <Loading error={error} retry={reload} />;
-  const link = `${window.location.origin}/sign/${c.token}`;
+  const link = signingLink(c.token);
   const first = c.contractor.signerName.split(' ')[0];
   const mail = `mailto:${encodeURIComponent(c.contractor.email || '')}?subject=${encodeURIComponent(`Big Star Transit contract ${c.number}`)}&body=${encodeURIComponent(`Hello ${first},\n\nYour Big Star Transit contract is ready to sign. Please sign the service agreement first, then the Schedule A:\n\n${link}\n\nThank you,\nBig Star Transit`)}`;
   const copy = async () => toast((await copyText(link)) ? 'Signing link copied.' : 'Copy did not work. Select the link and copy it.');
@@ -40,6 +40,7 @@ export default function ContractDetail() {
             <a className="btn" href={mail}>Write email</a>
             <a className="btn" href={link} target="_blank" rel="noreferrer">Open</a>
           </div>
+          {linksAreLocal && <Notice kind="warn">This link works only on this computer. Open the contract on the public site to get the link to send.</Notice>}
         </section>
       )}
       {c.documents.some((d) => d.status === 'awaiting_countersign') && c.status !== 'voided' && (

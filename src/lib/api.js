@@ -7,6 +7,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const onThisComputer = process.env.NODE_ENV === 'development' || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 const SERVER = onThisComputer ? '' : (process.env.REACT_APP_API_URL || '').replace(/\/+$/, '');
 
+/** The link a contractor opens. It must be the public address, even when staff are working on localhost. */
+const SITE = (process.env.REACT_APP_SITE_URL || window.location.origin).replace(/\/+$/, '');
+export const signingLink = (token) => `${SITE}/sign/${token}`;
+export const linksAreLocal = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(SITE);
+
 /** Full address of something on the server: pages, PDFs, downloads. */
 export const serverUrl = (path) => `${SERVER}/api${path}`;
 
