@@ -1,0 +1,9 @@
+{
+  "short_name": "Contracts",
+  "name": "Big Star Contracts",
+  "icons": [{ "src": "star.png", "type": "image/png", "sizes": "192x192" }],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#f3f2f6"
+}
