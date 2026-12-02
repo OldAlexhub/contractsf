@@ -46,7 +46,6 @@ export default function TermsForm({ fields, values, onChange, invalid = [], onFo
 function Incentives({ list, values, onChange, input }) {
   const used = list.filter(({ f }) => Object.values(f).some((x) => !isEmpty(values[x.id]))).length;
   const [shown, setShown] = useState(Math.max(1, used));
-  const [second, setSecond] = useState({});
 
   const clear = (n) => {
     // Later incentives move up, so the printed page has no gaps.
@@ -66,7 +65,7 @@ function Incentives({ list, values, onChange, input }) {
     const prev = list[shown - 1].f;
     const here = list[shown].f;
     const next = { ...values };
-    for (const part of ['days', 'start', 'end']) if (here[part] && prev[part] && !isEmpty(values[prev[part].id])) next[here[part].id] = values[prev[part].id];
+    for (const part of ['days', 'start', 'end', 'start_2', 'end_2']) if (here[part] && prev[part] && !isEmpty(values[prev[part].id])) next[here[part].id] = values[prev[part].id];
     onChange(next);
     setShown((s) => s + 1);
   };
@@ -78,7 +77,8 @@ function Incentives({ list, values, onChange, input }) {
         const v = (part) => (f[part] ? values[f[part].id] : undefined);
         const perDay = minutes(v('start'), v('end')) + minutes(v('start_2'), v('end_2'));
         const hours = ((v('days') || []).length * perDay) / 60;
-        const two = f.start_2 && (second[n] || !isEmpty(v('start_2')) || !isEmpty(v('end_2')));
+        const two = Boolean(f.start_2 && f.end_2);
+        const clearSecond = () => { const next = { ...values }; delete next[f.start_2.id]; delete next[f.end_2.id]; onChange(next); };
         return (
           <div key={n} className="incentive">
             <header>
@@ -86,14 +86,22 @@ function Incentives({ list, values, onChange, input }) {
               {hours > 0 && <span className="quiet">Covers {plural(Math.round(hours * 10) / 10, 'hour')} a week</span>}
               {n > 1 && <button type="button" className="link" onClick={() => clear(n)}>Remove</button>}
             </header>
-            <div className="inc-row">
+            {/* Same order as the printed form: number, days, then every start and end on one line. */}
+            <div className={`inc-row ${two ? 'four' : ''}`}>
               {f.number && input(f.number)}
-              {f.start && input(f.start)}
-              {f.end && input(f.end)}
+              {!two && f.start && input(f.start)}
+              {!two && f.end && input(f.end)}
             </div>
             {f.days && input(f.days, { hideLabel: true })}
-            {two ? <div className="inc-row two">{input(f.start_2)}{input(f.end_2)}</div>
-              : f.start_2 && <button type="button" className="link" onClick={() => setSecond({ ...second, [n]: true })}>Add a second shift</button>}
+            {two && (
+              <div className="inc-row four">
+                {f.start && input(f.start)}
+                {f.end && input(f.end)}
+                {input(f.start_2, { field: { ...f.start_2, label: '2nd start' } })}
+                {input(f.end_2, { field: { ...f.end_2, label: '2nd end' } })}
+              </div>
+            )}
+            {two && (!isEmpty(v('start_2')) || !isEmpty(v('end_2'))) && <button type="button" className="link" onClick={clearSecond}>Clear 2nd start and end</button>}
           </div>
         );
       })}

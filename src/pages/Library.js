@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bullet, Loading, useTitle, useToast } from '../components/ui';
-import { api, isService, money, plural, useLive, useResource } from '../lib/api';
+import { api, isService, money, plural, serverUrl, useLive, useResource } from '../lib/api';
 
 const BRANCHES = [
   { id: 'serviceagreement', name: 'Service agreements', folder: 'server/docs/serviceagreement', note: 'Signed first, by every contractor.' },
@@ -82,7 +82,7 @@ function TemplateCard({ t, fresh }) {
   const marks = t.fields.filter((f) => f.type === 'signature' || f.type === 'initials').length;
   return (
     <Link to={`/library/${t._id}`} className={`lib-card ${fresh ? 'fresh' : ''}`} title={t.filename}>
-      <span className="thumb"><img src={`/api/pages/${t.sha256}/1`} alt="" loading="lazy" /></span>
+      <span className="thumb"><img src={serverUrl(`/pages/${t.sha256}/1`)} alt="" loading="lazy" /></span>
       <span className="lib-text">
         <strong>{t.variant}{t.year ? ` ${t.year}` : ''}</strong>
         {t.rates?.length > 0 && <span>{t.rates.slice(0, 2).map((r) => money(r.amount)).join(' / ')}</span>}

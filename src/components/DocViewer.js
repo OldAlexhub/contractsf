@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { DAYS, isEmpty, isMark, printValue } from '../lib/api';
+import { DAYS, isEmpty, isMark, printValue, serverUrl } from '../lib/api';
 
 const pct = (n) => `${n * 100}%`;
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,7 +81,7 @@ const DocViewer = forwardRef(function DocViewer({
             return (
               <div key={n} data-page={n} className={`page ${drawing ? 'drawing' : ''}`} style={{ aspectRatio: `${size.width} / ${size.height}` }}
                 onPointerDown={(e) => startDraw(e, n)} onPointerMove={moveDraw} onPointerUp={endDraw} onPointerCancel={() => setDraft(null)}>
-                <img className="page-img" src={`/api/pages/${sha}/${n}`} alt={`Page ${n}`} loading="lazy" draggable="false" />
+                <img className="page-img" src={serverUrl(`/pages/${sha}/${n}`)} alt={`Page ${n}`} loading="lazy" draggable="false" />
                 {(byPage[n] || []).map((f) => (
                   <FieldOnPage key={f.id} field={f} value={values[f.id]} mark={marks[f.fillBy]?.[f.type]} mode={mode}
                     todo={todo.has(f.id)} active={activeId === f.id} onPick={drawing ? undefined : onPick} />

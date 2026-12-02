@@ -251,6 +251,8 @@ input:not([type=radio], [type=checkbox]):focus, select:focus { outline: 3px soli
 .incentive header { display: flex; align-items: baseline; gap: 12px; }
 .incentive header .link { margin-left: auto; padding: 0; }
 .inc-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; }
+.inc-row.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.incentive input[type=time] { padding-inline: 10px 6px; }
 .incentive > .link, .term-group > .btn { justify-self: start; }
 .days { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .days .link { margin-left: 6px; }
@@ -323,6 +325,7 @@ span.f.active { background: rgb(250 184 20 / 30%); box-shadow: 0 0 0 2px var(--s
 .typed, .slot { position: absolute; bottom: .22em; white-space: nowrap; }
 .typed { left: .2em; right: 0; overflow: hidden; }
 .typed.mid, .slot { text-align: center; }
+.typed.mid { left: 0; font-size: .88em; }
 .slot { font-size: .88em; }
 .ink { position: absolute; left: 1%; bottom: 0; height: 112%; max-width: 98%; object-fit: contain; object-position: left bottom; }
 .ink.initials { left: 0; width: 100%; max-width: none; object-position: center bottom; }
@@ -442,6 +445,7 @@ body:has(.workspace) .toasts { top: 76px; bottom: auto; } /* keeps the main butt
   .page-wrap > .table-wrap td:nth-child(2) { justify-self: end; }
   .page-wrap > .table-wrap td:nth-child(4) { justify-self: end; }
   .page-wrap > .table-wrap td:nth-child(5) { display: none; }
+  .inc-row.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lib-group { grid-template-columns: minmax(0, 1fr); }
   .branch { padding: 18px 16px; }
   .route:not(.route-compact) { flex-direction: column; }

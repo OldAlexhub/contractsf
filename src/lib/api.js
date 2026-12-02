@@ -2,10 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 /* ---------- talking to the server ---------- */
 
+// The hosted app calls the server in .env. On this computer, pages and /api share one address:
+// "npm start" passes calls along (setupProxy.js), and the server can also host the built app itself.
+const onThisComputer = process.env.NODE_ENV === 'development' || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+const SERVER = onThisComputer ? '' : (process.env.REACT_APP_API_URL || '').replace(/\/+$/, '');
+
+/** Full address of something on the server: pages, PDFs, downloads. */
+export const serverUrl = (path) => `${SERVER}/api${path}`;
+
 export async function api(path, { method = 'GET', body, file } = {}) {
   let res;
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(serverUrl(path), {
       method,
       headers: file ? { 'Content-Type': 'application/pdf' } : body ? { 'Content-Type': 'application/json' } : undefined,
       body: file || (body ? JSON.stringify(body) : undefined),
@@ -47,7 +55,7 @@ let source = null;
 const listeners = new Set();
 function connect() {
   if (source) return;
-  source = new EventSource('/api/events');
+  source = new EventSource(serverUrl('/events'));
   source.onmessage = (e) => { const msg = JSON.parse(e.data); listeners.forEach((fn) => fn(msg)); };
 }
 

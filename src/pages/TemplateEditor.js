@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import DocViewer from '../components/DocViewer';
 import { Dialog, Loading, Notice, useTitle, useToast } from '../components/ui';
-import { api, isService, money, plural, useResource } from '../lib/api';
+import { api, isService, money, plural, serverUrl, useResource } from '../lib/api';
 
 const TYPES = [['text', 'Text'], ['number', 'Number'], ['money', 'Dollar amount'], ['date', 'Date'], ['time', 'Time'], ['days', 'Days of the week'], ['signature', 'Signature'], ['initials', 'Initials']];
 const WHO = [['staff', 'Big Star, before sending'], ['contractor', 'Contractor'], ['countersigner', 'Big Star, when countersigning']];
@@ -57,7 +57,7 @@ export default function TemplateEditor() {
       <div className="editor-side">
         <nav className="crumbs"><Link to="/library">Library</Link></nav>
         <h1>{isService(t) ? 'Service agreement' : `Schedule A${t.division ? `, Division ${t.division}` : ''}`}</h1>
-        <p className="quiet wrap">{t.filename}, version {t.version}. <a href={`/api/templates/${id}/file`} target="_blank" rel="noreferrer">Original PDF</a></p>
+        <p className="quiet wrap">{t.filename}, version {t.version}. <a href={serverUrl(`/templates/${id}/file`)} target="_blank" rel="noreferrer">Original PDF</a></p>
         {['archived', 'superseded'].includes(t.status) && <Notice kind="info">{t.status === 'archived' ? 'This file was removed from its folder. Contracts that used it are not affected.' : 'A newer version of this file is in use.'}</Notice>}
         {t.status === 'needs_review' && <Notice kind="warn">{t.warnings.join(' ')} Fix it here, then mark it ready.</Notice>}
 

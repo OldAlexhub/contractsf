@@ -4,7 +4,7 @@ import logo from '../assets/bigstar-logo.png';
 import SigningWorkspace from '../components/SigningWorkspace';
 import SignatureStudio from '../components/SignatureStudio';
 import { Bullet, Loading, Notice, RouteLine, useTitle } from '../components/ui';
-import { api, docTitle, isEmpty, isService, longDate, money, plural, printValue, tasksFor, today, useResource } from '../lib/api';
+import { api, docTitle, isEmpty, isService, longDate, money, plural, printValue, serverUrl, tasksFor, today, useResource } from '../lib/api';
 
 /** What a contractor sees. Made for a phone first: one button, one thing at a time. */
 export default function Sign() {
@@ -130,7 +130,7 @@ function Finished({ data, token }) {
         <ul className="finals">
           {data.documents.map((d) => (
             <li key={d._id}><span><strong>{docTitle(d)}</strong><small>{d.status === 'completed' ? 'Signed by both sides' : 'Signed by you'}</small></span>
-              <a className="btn" href={`/api/sign/${token}/documents/${d._id}/pdf`} target="_blank" rel="noreferrer">Open PDF</a></li>
+              <a className="btn" href={serverUrl(`/sign/${token}/documents/${d._id}/pdf`)} target="_blank" rel="noreferrer">Open PDF</a></li>
           ))}
         </ul>
         <p className="quiet mono">{data.number}</p>

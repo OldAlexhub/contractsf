@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bullet, Loading, RouteLine, StatusTag, stopsFor, useTitle } from '../components/ui';
-import { ago, isService, useLive, useResource } from '../lib/api';
+import { ago, isService, serverUrl, useLive, useResource } from '../lib/api';
 
 const FILTERS = [
   ['all', 'All'],
@@ -49,7 +49,7 @@ export default function Contracts() {
     <div className="page-wrap">
       <div className="page-head">
         <h1>Contracts</h1>
-        <a className="btn" href="/api/contracts/export.csv" download>Export data (CSV)</a>
+        <a className="btn" href={serverUrl('/contracts/export.csv')} download>Export data (CSV)</a>
       </div>
       <div className="toolbar">
         <div className="filters" role="group" aria-label="Filter by status">

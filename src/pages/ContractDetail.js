@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import TermsForm, { openTerms } from '../components/TermsForm';
 import { Bullet, Dialog, Loading, Notice, RouteLine, StatusTag, copyText, stopsFor, useTitle, useToast } from '../components/ui';
-import { api, dateTime, docTitle, isEmpty, isMark, isService, longDate, money, printValue, stillWrong, useLive, useResource } from '../lib/api';
+import { api, dateTime, docTitle, isEmpty, isMark, isService, longDate, money, printValue, serverUrl, stillWrong, useLive, useResource } from '../lib/api';
 
 const DOC_STATUS = { awaiting_contractor: ['With contractor', 'tag-wait'], awaiting_countersign: ['Needs countersigning', 'tag-you'], completed: ['Complete', 'tag-done'] };
 
@@ -118,7 +118,7 @@ function DocumentCard({ d, contract, onEdit }) {
       )}
 
       <footer>
-        <a className="btn" href={`/api/contracts/${contract._id}/documents/${d._id}/pdf`} target="_blank" rel="noreferrer">{d.status === 'completed' ? 'Open signed PDF' : 'Open PDF'}</a>
+        <a className="btn" href={serverUrl(`/contracts/${contract._id}/documents/${d._id}/pdf`)} target="_blank" rel="noreferrer">{d.status === 'completed' ? 'Open signed PDF' : 'Open PDF'}</a>
         {d.status === 'awaiting_contractor' && contract.status !== 'voided' && openTerms(d.fields).length > 0 && <button type="button" className="btn" onClick={onEdit}>Edit terms</button>}
         <button type="button" className="link" aria-expanded={raw} onClick={() => setRaw(!raw)}>{raw ? 'Hide database record' : 'Show database record'}</button>
       </footer>
