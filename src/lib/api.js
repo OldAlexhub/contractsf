@@ -12,6 +12,9 @@ const SITE = (process.env.REACT_APP_SITE_URL || window.location.origin).replace(
 export const signingLink = (token) => `${SITE}/sign/${token}`;
 export const linksAreLocal = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(SITE);
 
+/** The video number from any kind of YouTube link, or null. */
+export const youtubeId = (url = '') => url.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})(?![\w-])/)?.[1] || null;
+
 /** Full address of something on the server: pages, PDFs, downloads. */
 export const serverUrl = (path) => `${SERVER}/api${path}`;
 

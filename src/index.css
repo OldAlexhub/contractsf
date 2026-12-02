@@ -374,6 +374,9 @@ span.f.active { background: rgb(250 184 20 / 30%); box-shadow: 0 0 0 2px var(--s
 .consent { font-size: 1.0625rem; line-height: 1.45; }
 .between { align-content: center; justify-items: center; flex: 1; text-align: center; }
 .between .rates { width: 100%; text-align: left; padding: 20px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); }
+/* As large as fits with the button still in view. */
+.video-step { width: min(1000px, 100%); }
+.video { width: min(100%, (100dvh - 290px) * 16 / 9); min-width: min(100%, 320px); aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: var(--ink); }
 .seal { position: relative; width: 68px; height: 68px; border-radius: 50%; background: var(--purple); animation: pop .4s cubic-bezier(.2, 1.4, .4, 1); }
 .seal::after { content: ''; position: absolute; left: 19px; top: 21px; width: 30px; height: 16px; border: solid #fff; border-width: 0 0 6px 6px; transform: rotate(-45deg); }
 @keyframes pop { from { transform: scale(.5); opacity: 0; } }

@@ -1,5 +1,5 @@
 import { initialsOf } from './lib/signature';
-import { printValue, tasksFor, withKnown } from './lib/api';
+import { printValue, tasksFor, withKnown, youtubeId } from './lib/api';
 
 test('initials come from the parts of a name people actually initial with', () => {
   expect(initialsOf('Jordan Sample')).toBe('JS');
@@ -29,4 +29,11 @@ test('reviewers are only asked about incentives that are in use', () => {
   };
   expect(tasksFor(doc, 'countersigner').map((f) => f.id)).toEqual(['r1']);
   expect(withKnown(doc.fields, {}, 'countersigner', { 'countersigner.name': 'Casey' })).toEqual({ n: 'Casey' });
+});
+
+test('any kind of YouTube link gives the same video', () => {
+  const links = ['https://www.youtube.com/watch?v=owo7swETcdI', 'https://youtu.be/owo7swETcdI?t=5', 'https://www.youtube.com/watch?app=desktop&v=owo7swETcdI&t=3s', 'https://www.youtube.com/embed/owo7swETcdI'];
+  links.forEach((l) => expect(youtubeId(l)).toBe('owo7swETcdI'));
+  expect(youtubeId('')).toBeNull();
+  expect(youtubeId('https://example.com/video')).toBeNull();
 });

@@ -4,13 +4,16 @@ import logo from '../assets/bigstar-logo.png';
 import SigningWorkspace from '../components/SigningWorkspace';
 import SignatureStudio from '../components/SignatureStudio';
 import { Bullet, Loading, Notice, RouteLine, useTitle } from '../components/ui';
-import { api, docTitle, isEmpty, isService, longDate, money, plural, printValue, serverUrl, tasksFor, today, useResource } from '../lib/api';
+import { api, docTitle, isEmpty, isService, longDate, money, plural, printValue, serverUrl, tasksFor, today, useResource, youtubeId } from '../lib/api';
+
+const VIDEO = youtubeId(process.env.REACT_APP_INTRO_VIDEO);
 
 /** What a contractor sees. Made for a phone first: one button, one thing at a time. */
 export default function Sign() {
   const { token } = useParams();
   const { data, error, reload, setData } = useResource(`/sign/${token}`);
   const [started, setStarted] = useState(false);
+  const [watched, setWatched] = useState(false);
   const [studio, setStudio] = useState(false);
   const [between, setBetween] = useState(null);
   useTitle(data ? `Contract ${data.number}` : 'Sign your contract');
@@ -25,7 +28,23 @@ export default function Sign() {
   const stops = data.documents.map((d, n) => ({ label: isService(d) ? 'Service Agreement' : `Schedule A, Div ${d.division}`, note: d.contractor?.signedAt ? 'Signed' : n === i ? 'Now' : 'Next', state: d.contractor?.signedAt ? 'done' : n === i ? 'now' : 'next' }));
 
   if (!doc) return <Finished data={data} token={token} />;
-  if (!started || !data.consentAt) return <Welcome data={data} token={token} doc={doc} stops={stops} onReady={(d) => { setData(d); setStarted(true); }} />;
+  // The video comes before the service agreement, and not again once they have begun signing it.
+  const showVideo = VIDEO && !watched && isService(doc) && !tasksFor(doc, 'contractor').some((f) => !isEmpty(doc.values[f.id]));
+  if (!started || !data.consentAt) return <Welcome data={data} token={token} doc={doc} stops={stops} videoNext={showVideo} onReady={(d) => { setData(d); setStarted(true); }} />;
+
+  if (showVideo) {
+    return (
+      <div className="fullscreen"><SignBar stops={stops} />
+        <div className="between video-step">
+          <h1>Watch this before you sign</h1>
+          {/* The referrer setting sends YouTube this site's name only, never the private link. */}
+          <iframe className="video" title="Video about your contract" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin" src={`https://www.youtube-nocookie.com/embed/${VIDEO}?autoplay=1&playsinline=1&rel=0`} />
+          <button type="button" className="btn primary big" onClick={() => setWatched(true)}>Continue to service agreement</button>
+        </div>
+      </div>
+    );
+  }
 
   if (between) {
     return (
@@ -81,7 +100,7 @@ function KeyTerms({ doc }) {
   );
 }
 
-function Welcome({ data, token, doc, stops, onReady }) {
+function Welcome({ data, token, doc, stops, videoNext, onReady }) {
   const [me, setMe] = useState({ signerName: data.contractor.signerName || '', title: data.contractor.title || '', email: data.contractor.email || '', phone: data.contractor.phone || '' });
   const [consent, setConsent] = useState(Boolean(data.consentAt));
   const [error, setError] = useState('');
@@ -113,7 +132,7 @@ function Welcome({ data, token, doc, stops, onReady }) {
         </fieldset>
         {!data.consentAt && <label className="check consent"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>I agree to sign these documents electronically, and I am authorized to sign for {data.contractor.company}.</span></label>}
         <Notice>{error}</Notice>
-        <button className="btn primary big">Open {isService(doc) ? 'service agreement' : 'Schedule A'}</button>
+        <button className="btn primary big">{videoNext ? 'Continue' : `Open ${isService(doc) ? 'service agreement' : 'Schedule A'}`}</button>
       </form>
     </div>
   );
