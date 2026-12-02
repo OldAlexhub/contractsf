@@ -4,8 +4,8 @@ import { Bullet, Loading, useTitle, useToast } from '../components/ui';
 import { api, isService, money, plural, serverUrl, useLive, useResource } from '../lib/api';
 
 const BRANCHES = [
-  { id: 'serviceagreement', name: 'Service agreements', folder: 'server/docs/serviceagreement', note: 'Signed first, by every contractor.' },
-  { id: 'schedulea', name: 'Schedule A', folder: 'server/docs/schedulea', note: 'Signed second. The division number comes from the file name.' },
+  { id: 'serviceagreement', name: 'Service agreements', folder: 'server/docs/serviceagreement', note: 'Sent alone, or signed first when a Schedule A goes with it.' },
+  { id: 'schedulea', name: 'Schedule A', folder: 'server/docs/schedulea', note: 'Sent alone, or signed after the agreement. The division number comes from the file name.' },
 ];
 
 export default function Library() {

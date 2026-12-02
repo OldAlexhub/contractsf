@@ -104,6 +104,14 @@ export function ago(v) {
 }
 
 export const isService = (d) => d.branch === 'serviceagreement';
+export const shortName = (d) => (isService(d) ? 'service agreement' : 'Schedule A');
+/** Finishes "You sign …" for whichever documents are being sent. */
+export const signingOrder = (docs) => {
+  const schedules = docs.filter((d) => !isService(d));
+  const forEach = schedules.length > 1 ? 'each division' : 'your division';
+  if (schedules.length === docs.length) return `the Schedule A for ${schedules.length > 1 ? forEach : `Division ${schedules[0]?.division ?? '?'}`}`;
+  return schedules.length ? `the service agreement first, then the Schedule A for ${forEach}` : 'the service agreement';
+};
 export const docTitle = (d) => (isService(d) ? 'Service Agreement' : `Schedule A, Division ${d.division ?? '?'}`);
 export const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 

@@ -238,6 +238,7 @@ input:not([type=radio], [type=checkbox]):focus, select:focus { outline: 3px soli
 .division.on .bullet { background: var(--purple); }
 .division:has(:focus-visible) { outline: 3px solid var(--purple); outline-offset: 2px; }
 .choices { display: grid; gap: 8px; }
+.choices.three { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .choice { align-items: flex-start; padding: 12px 14px 10px; }
 .choice input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--purple); }
 .choice strong, .choice small { display: block; }

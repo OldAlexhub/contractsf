@@ -22,13 +22,14 @@ export function RouteLine({ stops, compact }) {
 
 export function stopsFor(contract) {
   let open = true;
+  const agreementFirst = contract.documents.some((d) => isService(d) && !d.contractor?.signedAt);
   const stops = contract.documents.map((d) => {
     const done = Boolean(d.contractor?.signedAt);
     const state = done ? 'done' : open ? 'now' : 'next';
     if (!done) open = false;
     return {
       label: isService(d) ? 'Service Agreement' : `Schedule A, Div ${d.division}`,
-      note: done ? 'Signed by contractor' : state === 'now' ? 'With contractor' : 'Opens after the agreement',
+      note: done ? 'Signed by contractor' : state === 'now' ? 'With contractor' : agreementFirst ? 'Opens after the agreement' : 'Next',
       state,
     };
   });

@@ -34,7 +34,7 @@ export default function Contracts() {
     return (
       <div className="first-run">
         <h1>Start your first contract</h1>
-        <p>Choose a division, fill in the terms, and send one link. The contractor signs the service agreement first, then the Schedule A for that division.</p>
+        <p>Send a service agreement, a Schedule A, or both with one link. With both, the contractor signs the service agreement first, then the Schedule A for their division.</p>
         <RouteLine stops={[
           { label: 'Service Agreement', note: 'Signed first', state: 'now' },
           { label: 'Schedule A', note: 'Opens after the agreement', state: 'next' },
@@ -73,7 +73,7 @@ export default function Contracts() {
                     <Link to={`/contracts/${c._id}`} onClick={(e) => e.stopPropagation()}><strong>{c.contractor.company}</strong></Link>
                     <small>{c.number}, {c.contractor.signerName}</small>
                   </td>
-                  <td><span className="bullets">{c.documents.filter((d) => !isService(d)).map((d) => <Bullet key={d._id} n={d.division} />)}</span></td>
+                  <td>{c.documents.every(isService) ? <span className="quiet">Agreement only</span> : <span className="bullets">{c.documents.filter((d) => !isService(d)).map((d) => <Bullet key={d._id} n={d.division} />)}</span>}</td>
                   <td><RouteLine compact stops={stopsFor(c)} /></td>
                   <td><StatusTag status={c.status} /></td>
                   <td className="nowrap quiet">{ago(c.updatedAt)}</td>

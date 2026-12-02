@@ -1,5 +1,5 @@
 import { initialsOf } from './lib/signature';
-import { printValue, tasksFor, withKnown, youtubeId } from './lib/api';
+import { printValue, signingOrder, tasksFor, withKnown, youtubeId } from './lib/api';
 
 test('initials come from the parts of a name people actually initial with', () => {
   expect(initialsOf('Jordan Sample')).toBe('JS');
@@ -29,6 +29,15 @@ test('reviewers are only asked about incentives that are in use', () => {
   };
   expect(tasksFor(doc, 'countersigner').map((f) => f.id)).toEqual(['r1']);
   expect(withKnown(doc.fields, {}, 'countersigner', { 'countersigner.name': 'Casey' })).toEqual({ n: 'Casey' });
+});
+
+test('contractors are told only about the documents they were sent', () => {
+  const agreement = { branch: 'serviceagreement' };
+  const div = (division) => ({ branch: 'schedulea', division });
+  expect(signingOrder([agreement])).toBe('the service agreement');
+  expect(signingOrder([div(6)])).toBe('the Schedule A for Division 6');
+  expect(signingOrder([div(6), div(8)])).toBe('the Schedule A for each division');
+  expect(signingOrder([agreement, div(6)])).toBe('the service agreement first, then the Schedule A for your division');
 });
 
 test('any kind of YouTube link gives the same video', () => {

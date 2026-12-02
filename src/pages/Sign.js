@@ -5,7 +5,7 @@ import Presentation from '../components/Presentation';
 import SigningWorkspace from '../components/SigningWorkspace';
 import SignatureStudio from '../components/SignatureStudio';
 import { Bullet, Loading, Notice, RouteLine, useTitle } from '../components/ui';
-import { api, docTitle, isEmpty, isService, longDate, money, plural, printValue, serverUrl, tasksFor, today, useResource, youtubeId } from '../lib/api';
+import { api, docTitle, isEmpty, isService, longDate, money, plural, printValue, serverUrl, shortName, signingOrder, tasksFor, today, useResource, youtubeId } from '../lib/api';
 
 const VIDEO = youtubeId(process.env.REACT_APP_INTRO_VIDEO);
 const VIDEO_REQUIRED = !/^(no|false|0)$/i.test((process.env.REACT_APP_INTRO_VIDEO_REQUIRED || '').trim());
@@ -30,9 +30,10 @@ export default function Sign() {
   const stops = data.documents.map((d, n) => ({ label: isService(d) ? 'Service Agreement' : `Schedule A, Div ${d.division}`, note: d.contractor?.signedAt ? 'Signed' : n === i ? 'Now' : 'Next', state: d.contractor?.signedAt ? 'done' : n === i ? 'now' : 'next' }));
 
   if (!doc) return <Finished data={data} token={token} />;
-  // The presentation comes before the service agreement, once, and not after they have begun signing.
+  // The presentation belongs to the service agreement: it plays once before it, not after they have begun signing,
+  // and never for a Schedule A sent alone.
   const showVideo = VIDEO && !presented && !data.presentedAt && isService(doc) && !tasksFor(doc, 'contractor').some((f) => !isEmpty(doc.values[f.id]));
-  if (!started || !data.consentAt) return <Welcome data={data} token={token} doc={doc} stops={stops} videoNext={showVideo} onReady={(d) => { setData(d); setStarted(true); }} />;
+  if (!started || !data.consentAt) return <Welcome data={data} token={token} doc={doc} stops={showVideo ? [{ label: 'Presentation', note: 'Now', state: 'now' }, ...stops.map((s) => (s.state === 'now' ? { ...s, note: 'Next', state: 'next' } : s))] : stops} videoNext={showVideo} onReady={(d) => { setData(d); setStarted(true); }} />;
 
   if (showVideo) {
     // Saving the record must not hold anyone up, so a failure here is let go.
@@ -69,7 +70,7 @@ export default function Sign() {
         known={{ 'contractor.company': c.company, 'contractor.signerName': c.signerName, 'contractor.title': c.title, 'contractor.date': today() }}
         marks={{}} onNeedSignature={() => setStudio(true)}
         onSave={(values) => api(`/sign/${token}/documents/${doc._id}`, { method: 'PATCH', body: { values } })}
-        onFinish={finish} finishLabel={isService(doc) ? 'Finish service agreement' : 'Finish Schedule A'}
+        onFinish={finish} finishLabel={`Finish ${shortName(doc)}`}
         intro={`Read all ${doc.pageCount} pages, then sign in ${plural(marks, 'place')}.`} />
       {studio && (
         <SignatureStudio name={c.signerName} onClose={() => setStudio(false)}
@@ -80,7 +81,7 @@ export default function Sign() {
 }
 
 const SignBar = ({ stops, children }) => (
-  <header className="signbar contractor"><img src={logo} alt="Big Star Transit" />{stops && <RouteLine stops={stops} compact />}<span className="grow" />{children}</header>
+  <header className="signbar contractor"><img src={logo} alt="Big Star Transit" />{stops?.length > 1 && <RouteLine stops={stops} compact />}<span className="grow" />{children}</header>
 );
 
 function KeyTerms({ doc }) {
@@ -98,7 +99,8 @@ function Welcome({ data, token, doc, stops, videoNext, onReady }) {
   const [me, setMe] = useState({ signerName: data.contractor.signerName || '', title: data.contractor.title || '', email: data.contractor.email || '', phone: data.contractor.phone || '' });
   const [consent, setConsent] = useState(Boolean(data.consentAt));
   const [error, setError] = useState('');
-  const locked = data.documents.some((d) => d.contractor?.signedAt);
+  const left = data.documents.filter((d) => !d.contractor?.signedAt);
+  const locked = left.length < data.documents.length;
   const set = (k) => (e) => setMe({ ...me, [k]: e.target.value });
   const go = async (e) => {
     e.preventDefault();
@@ -109,9 +111,9 @@ function Welcome({ data, token, doc, stops, videoNext, onReady }) {
     <div className="fullscreen"><SignBar />
       <form className="welcome" onSubmit={go}>
         <h1>{locked ? `Welcome back, ${me.signerName.split(' ')[0]}` : `Your Big Star contract, ${me.signerName.split(' ')[0]}`}</h1>
-        <p>For <strong>{data.contractor.company}</strong>, effective {longDate(data.effectiveDate)}. {locked ? `You have ${plural(data.documents.filter((d) => !d.contractor?.signedAt).length, 'document')} left to sign.` : `${videoNext ? 'It starts with a presentation that explains the contract. Then you' : 'You'} sign the service agreement first, then the Schedule A for your division.`}</p>
-        <RouteLine stops={stops} />
-        {data.documents.filter((d) => !isService(d) && !d.contractor?.signedAt).map((d) => (
+        <p>For <strong>{data.contractor.company}</strong>, effective {longDate(data.effectiveDate)}. {locked ? 'You still have to' : videoNext ? 'It starts with a presentation that explains the contract. Then you' : 'You'} sign {signingOrder(left)}.</p>
+        {stops.length > 1 && <RouteLine stops={stops} />}
+        {left.filter((d) => !isService(d)).map((d) => (
           <div key={d._id} className="card"><div className="row start"><Bullet n={d.division} /><h2>{d.location || d.client || `Division ${d.division}`}, {d.variant}</h2></div><KeyTerms doc={d} /></div>
         ))}
         <fieldset className="card">
@@ -126,7 +128,7 @@ function Welcome({ data, token, doc, stops, videoNext, onReady }) {
         </fieldset>
         {!data.consentAt && <label className="check consent"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>I agree to sign these documents electronically, and I am authorized to sign for {data.contractor.company}.</span></label>}
         <Notice>{error}</Notice>
-        <button className="btn primary big">{videoNext ? 'Start the presentation' : `Open ${isService(doc) ? 'service agreement' : 'Schedule A'}`}</button>
+        <button className="btn primary big">{videoNext ? 'Start the presentation' : `Open ${shortName(doc)}`}</button>
       </form>
     </div>
   );
@@ -138,8 +140,8 @@ function Finished({ data, token }) {
     <div className="fullscreen"><SignBar />
       <div className="between">
         <span className="seal" aria-hidden="true" />
-        <h1>{complete ? 'Your contract is complete' : 'You have signed everything'}</h1>
-        <p>{complete ? 'Both sides have signed. Keep a copy of each document.' : 'Big Star signs next. Come back to this same link any time for the final copies.'}</p>
+        <h1>{complete ? 'Your contract is complete' : data.documents.length > 1 ? 'You have signed everything' : `${docTitle(data.documents[0])} signed`}</h1>
+        <p>{complete ? 'Both sides have signed. Keep a copy for your records.' : `Big Star signs next. Come back to this same link any time for the final ${data.documents.length > 1 ? 'copies' : 'copy'}.`}</p>
         <ul className="finals">
           {data.documents.map((d) => (
             <li key={d._id}><span><strong>{docTitle(d)}</strong><small>{d.status === 'completed' ? 'Signed by both sides' : 'Signed by you'}</small></span>

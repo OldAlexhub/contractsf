@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import TermsForm, { openTerms } from '../components/TermsForm';
 import { Bullet, Dialog, Loading, Notice, RouteLine, StatusTag, copyText, stopsFor, useTitle, useToast } from '../components/ui';
-import { api, dateTime, docTitle, isEmpty, isMark, isService, linksAreLocal, longDate, money, printValue, serverUrl, signingLink, stillWrong, useLive, useResource } from '../lib/api';
+import { api, dateTime, docTitle, isEmpty, isMark, isService, linksAreLocal, longDate, money, printValue, serverUrl, signingLink, signingOrder, stillWrong, useLive, useResource } from '../lib/api';
 
 const DOC_STATUS = { awaiting_contractor: ['With contractor', 'tag-wait'], awaiting_countersign: ['Needs countersigning', 'tag-you'], completed: ['Complete', 'tag-done'] };
 
@@ -18,7 +18,8 @@ export default function ContractDetail() {
   if (!c) return <Loading error={error} retry={reload} />;
   const link = signingLink(c.token);
   const first = c.contractor.signerName.split(' ')[0];
-  const mail = `mailto:${encodeURIComponent(c.contractor.email || '')}?subject=${encodeURIComponent(`Big Star Transit contract ${c.number}`)}&body=${encodeURIComponent(`Hello ${first},\n\nYour Big Star Transit contract is ready to sign. Please sign the service agreement first, then the Schedule A:\n\n${link}\n\nThank you,\nBig Star Transit`)}`;
+  const unsigned = c.documents.filter((d) => !d.contractor?.signedAt);
+  const mail = `mailto:${encodeURIComponent(c.contractor.email || '')}?subject=${encodeURIComponent(`Big Star Transit contract ${c.number}`)}&body=${encodeURIComponent(`Hello ${first},\n\nYour Big Star Transit contract is ready to sign. Please sign ${signingOrder(unsigned)}:\n\n${link}\n\nThank you,\nBig Star Transit`)}`;
   const copy = async () => toast((await copyText(link)) ? 'Signing link copied.' : 'Copy did not work. Select the link and copy it.');
 
   return (
@@ -53,7 +54,7 @@ export default function ContractDetail() {
       <div className="detail-cols">
         <div className="docs">
           {c.documents.map((d) => <DocumentCard key={d._id} d={d} contract={c} onEdit={() => setEditing(d)} />)}
-          {c.status !== 'voided' && <Link className="btn" to={`/new?add=${id}`}>Add another division</Link>}
+          {c.status !== 'voided' && <Link className="btn" to={`/new?add=${id}`}>{c.documents.every(isService) ? 'Add a Schedule A' : 'Add another division'}</Link>}
         </div>
         <aside>
           <section className="card">
